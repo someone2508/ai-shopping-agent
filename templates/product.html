@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ product.name }} | ShopSmart Demo</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand brand-link" href="/">ShopSmart <span>DEMO STORE</span></a>
+  <div class="top-note">Product details</div>
+</header>
+<main class="container detail-container">
+  <a href="/" class="back-link" data-testid="back-link">← Back to results</a>
+  <section class="detail-card" data-testid="product-detail" data-product-id="{{ product.id }}">
+    <div class="detail-label">{{ product.brand }} · {{ product.category }} · {{ product.id }}</div>
+    <h1 data-testid="detail-name">{{ product.name }}</h1>
+    <div class="detail-price">₹{{ "{:,.0f}".format(product.price) }}</div>
+    <div class="rating large">★ {{ "%.1f"|format(product.rating) }} / 5.0</div>
+    <p class="muted">{{ product.description }}</p>
+    <h2>Specifications</h2>
+    <dl class="spec-list">
+      <div><dt>RAM</dt><dd data-testid="detail-ram">{{ product.ram_gb }} GB</dd></div>
+      <div><dt>Storage</dt><dd data-testid="detail-storage">{{ product.storage_gb }} GB SSD</dd></div>
+      <div><dt>Processor</dt><dd data-testid="detail-processor">{{ product.processor }}</dd></div>
+      <div><dt>Display</dt><dd>{{ product.display }}</dd></div>
+      <div><dt>Weight</dt><dd>{{ product.weight_kg }} kg</dd></div>
+      <div><dt>Rating</dt><dd>{{ product.rating }} / 5</dd></div>
+    </dl>
+    <div class="notice">Demo environment: no checkout, payment, account, or external purchase is available.</div>
+    <a class="button-link" href="/" data-testid="continue-link">Continue comparing</a>
+  </section>
+</main>
+</body>
+</html>

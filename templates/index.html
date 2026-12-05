@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopSmart Demo Store</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">ShopSmart <span>DEMO STORE</span></div>
+  <div class="top-note">A safe local catalogue for AI agent practice</div>
+</header>
+<main class="container">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">COMPUTER-USE AGENT MASTERCLASS</p>
+      <h1>Find your next laptop.</h1>
+      <p class="muted">Search, filter and compare products in this simulated shopping store.</p>
+    </div>
+    <div class="hero-tag">12 demo products · INR pricing</div>
+  </section>
+
+  <section class="panel">
+    <h2>Search products</h2>
+    <div class="search-row">
+      <input id="search-input" type="text" placeholder="Try laptop, ASUS, Lenovo..." aria-label="Search products">
+      <button id="search-button" type="button">Search</button>
+    </div>
+    <div class="filters">
+      <label>Maximum price (₹)
+        <input id="max-price" type="number" min="0" placeholder="70000">
+      </label>
+      <label>Minimum RAM (GB)
+        <input id="min-ram" type="number" min="0" placeholder="16">
+      </label>
+      <label>Minimum SSD (GB)
+        <input id="min-storage" type="number" min="0" placeholder="512">
+      </label>
+      <label>Minimum rating
+        <input id="min-rating" type="number" min="0" max="5" step="0.1" placeholder="4.0">
+      </label>
+      <button id="apply-filters" type="button" class="secondary">Apply filters</button>
+      <button id="clear-filters" type="button" class="ghost">Clear</button>
+    </div>
+    <p id="result-count" class="result-count" aria-live="polite">Loading products...</p>
+  </section>
+
+  <section>
+    <div class="section-heading">
+      <h2>Available laptops</h2>
+      <span class="muted">Demo inventory — not for purchase</span>
+    </div>
+    <div id="product-grid" class="product-grid"></div>
+    <p id="empty-state" class="empty hidden">No products match these filters. Try relaxing your requirements.</p>
+  </section>
+</main>
+<script>
+let allProducts = [];
+let visibleProducts = [];
+
+const money = value => "₹" + Number(value).toLocaleString("en-IN");
+
+function renderProducts(products) {
+  const grid = document.getElementById("product-grid");
+  grid.innerHTML = "";
+  products.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "product-card";
+    card.dataset.testid = "product-card";
+    card.dataset.productId = product.id;
+    card.innerHTML = `
+      <div class="product-top"><span class="pill">${product.brand}</span><span class="rating">★ ${product.rating.toFixed(1)}</span></div>
+      <h3 class="product-name">${product.name}</h3>
+      <p class="price">${money(product.price)}</p>
+      <div class="specs">
+        <span>${product.ram_gb}GB RAM</span>
+        <span>${product.storage_gb}GB SSD</span>
+      </div>
+      <p class="processor">${product.processor}</p>
+      <a class="details-link" data-testid="details-link" href="/product/${product.id}">View details →</a>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById("result-count").textContent = `${products.length} product(s) found`;
+  document.getElementById("empty-state").classList.toggle("hidden", products.length !== 0);
+}
+
+function applyCurrentFilters() {
+  const query = document.getElementById("search-input").value.trim().toLowerCase();
+  const maxPrice = Number(document.getElementById("max-price").value) || Infinity;
+  const minRam = Number(document.getElementById("min-ram").value) || 0;
+  const minStorage = Number(document.getElementById("min-storage").value) || 0;
+  const minRating = Number(document.getElementById("min-rating").value) || 0;
+
+  visibleProducts = allProducts.filter(p => {
+    const searchable = `${p.name} ${p.brand} ${p.processor} ${p.description}`.toLowerCase();
+    return searchable.includes(query) &&
+      p.price <= maxPrice &&
+      p.ram_gb >= minRam &&
+      p.storage_gb >= minStorage &&
+      p.rating >= minRating;
+  });
+  renderProducts(visibleProducts);
+}
+
+async function init() {
+  const response = await fetch("/api/products");
+  if (!response.ok) throw new Error("Could not load catalogue");
+  allProducts = await response.json();
+  applyCurrentFilters();
+}
+document.getElementById("search-button").addEventListener("click", applyCurrentFilters);
+document.getElementById("search-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") applyCurrentFilters();
+});
+document.getElementById("apply-filters").addEventListener("click", applyCurrentFilters);
+document.getElementById("clear-filters").addEventListener("click", () => {
+  ["search-input", "max-price", "min-ram", "min-storage", "min-rating"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  applyCurrentFilters();
+});
+init().catch(error => {
+  document.getElementById("result-count").textContent = "Unable to load products: " + error.message;
+});
+</script>
+</body>
+</html>
